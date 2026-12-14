@@ -1,0 +1,34 @@
+# Rat Game mod workspace
+# Track only our own work (mod source, docs). Everything below is either
+# someone else's copyrighted/third-party files, generated, or personal.
+
+# --- The game itself (Sokpop's copyrighted files, ~1 GB) ---
+/Rat Game.app/
+
+# --- Decompiled game code (Sokpop's code; regenerate with ilspycmd, never publish) ---
+/decompiled/
+
+# --- BepInEx mod loader (third-party; download v5.4.23.6 macOS universal) ---
+/BepInEx/
+/libdoorstop.dylib
+/.doorstop_version
+/run_bepinex.sh
+/changelog.txt
+
+# --- Personal save/settings backups ---
+/save-backup/
+
+# --- Logs ---
+*.log
+
+# --- .NET build output ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+# --- macOS ---
+.DS_Store
