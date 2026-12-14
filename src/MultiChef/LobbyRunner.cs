@@ -7,8 +7,22 @@ namespace MultiChef
     internal class LobbyRunner : MonoBehaviour
     {
         private bool panelVisible = true;
-        private Rect window = new Rect(16, 90, 270, 10);
+        private Rect window = new Rect(16, 90, 280, 10);
         private float nextSync;
+        private string lastHiddenReason = "startup";
+
+        // Why the panel isn't drawn right now (null = draw it). Logged on change to help debugging.
+        private string HiddenReason()
+        {
+            if (!panelVisible) return $"hidden with {Plugin.PanelKey.Value}";
+            var gm = GameManager.instance;
+            if (gm == null) return "no game manager";
+            if (!ChefLineup.IsHost(gm)) return "not hosting";
+            if (gm.CurrentGameState.Value != GameState.InLobby) return $"game state {gm.CurrentGameState.Value}";
+            if (GameCanvas.instance == null || !(GameCanvas.instance.CurrentScreen is LobbySettingsScreen))
+                return $"screen {(GameCanvas.instance?.CurrentScreen != null ? GameCanvas.instance.CurrentScreen.GetType().Name : "none")}";
+            return null;
+        }
 
         private static bool InVersusLobby(GameManager gm) =>
             ChefLineup.IsHost(gm) && gm.CurrentGameState.Value == GameState.InLobby && ChefLineup.Applies(gm);
@@ -40,16 +54,23 @@ namespace MultiChef
                 ev.Use();
             }
 
-            if (!panelVisible) return;
-            var gm = GameManager.instance;
-            if (!InVersusLobby(gm)) return;
-            if (!(GameCanvas.instance != null && GameCanvas.instance.CurrentScreen is LobbySettingsScreen)) return;
+            string hidden = HiddenReason();
+            if (hidden != lastHiddenReason)
+            {
+                Plugin.Log.LogInfo(hidden == null ? "Panel shown" : $"Panel hidden: {hidden}");
+                lastHiddenReason = hidden;
+            }
+            if (hidden != null) return;
 
             // IMGUI draws in raw pixels, which is tiny on a Retina/4K screen: scale it to the screen height
-            // (designed at 720p), times the user's UIScale setting.
+            // (designed at 720p), times the user's PanelScale setting.
             float scale = Mathf.Max(1f, Screen.height / 720f) * Mathf.Clamp(Plugin.UIScale.Value, 0.25f, 4f);
             var oldMatrix = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            // Keep the window on screen even if it was dragged away or the resolution changed.
+            float vw = Screen.width / scale, vh = Screen.height / scale;
+            window.x = Mathf.Clamp(window.x, 0f, Mathf.Max(0f, vw - window.width));
+            window.y = Mathf.Clamp(window.y, 0f, Mathf.Max(0f, vh - 40f));
             window = GUILayout.Window(0x4D43, window, DrawWindow, "MultiChef (host)");
             GUI.matrix = oldMatrix;
         }
@@ -57,6 +78,13 @@ namespace MultiChef
         private void DrawWindow(int id)
         {
             var gm = GameManager.instance;
+            if (!ChefLineup.Applies(gm))
+            {
+                GUILayout.Label("MultiChef only changes Versus mode.\nSwitch Game mode to Versus to pick chefs.");
+                GUILayout.Label($"{Plugin.PanelKey.Value} hides this panel.");
+                GUI.DragWindow();
+                return;
+            }
             var players = ChefLineup.Players(gm);
             int max = ChefLineup.MaxChefs(players.Count);
             int n = ChefLineup.EffectiveCount(gm);
