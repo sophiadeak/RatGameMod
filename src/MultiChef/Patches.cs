@@ -10,7 +10,13 @@ namespace MultiChef
     {
         private static bool Prefix(GameManager __instance, ref List<ulong> __result)
         {
-            if (!ChefLineup.IsHost(__instance) || !ChefLineup.Applies(__instance)) return true;
+            if (!ChefLineup.IsHost(__instance)) return true;
+            if (!ChefLineup.Applies(__instance))
+            {
+                Plugin.Log.LogInfo($"Round start left to the game: mode={__instance.GameModeVar.Value}, " +
+                                   $"test={__instance.InTestModeVar.Value}, chefVar={__instance.ChefClientIdVar.Value}");
+                return true;
+            }
             __result = ChefLineup.PickChefs(__instance);
             return false;
         }
@@ -28,6 +34,19 @@ namespace MultiChef
             ChefLineup.Cycle(__instance, change);
             ChefLineup.SyncToLobby(__instance);
             return false;
+        }
+    }
+
+    // The score screen looks names up from the player objects that still exist; a blank or
+    // "Unknown" there (e.g. a second chef the game never expected) falls back to the last known name.
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.GetNameForScoreData))]
+    internal static class GetNameForScoreDataPatch
+    {
+        private static void Postfix(GameManager __instance, ScoreData scoreData, ref string __result)
+        {
+            if (!string.IsNullOrWhiteSpace(__result) && __result != "Unknown") return;
+            var name = ChefLineup.LiveName(__instance, scoreData.ClientId);
+            if (!string.IsNullOrWhiteSpace(name)) __result = name;
         }
     }
 

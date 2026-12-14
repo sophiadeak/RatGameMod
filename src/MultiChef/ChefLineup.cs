@@ -39,11 +39,28 @@ namespace MultiChef
         internal static int EffectiveCount(GameManager gm) =>
             System.Math.Max(1, System.Math.Min(Plugin.ChefCount.Value, MaxChefs(Players(gm).Count)));
 
-        internal static string NameOf(GameManager gm, ulong id)
+        // Last known name per client id. Player objects are replaced between lobby and round,
+        // so names can be briefly (or, for the score screen, permanently) unavailable.
+        internal static readonly Dictionary<ulong, string> KnownNames = new Dictionary<ulong, string>();
+
+        internal static string LiveName(GameManager gm, ulong id)
         {
             var pc = gm.GetControlledPlayerControllerForClient(id);
             string name = pc != null ? pc.UserNameVar.Value.ToString() : null;
-            return string.IsNullOrEmpty(name) ? $"Player {id}" : name;
+            if (!string.IsNullOrWhiteSpace(name)) { KnownNames[id] = name; return name; }
+            return KnownNames.TryGetValue(id, out var known) ? known : null;
+        }
+
+        internal static string NameOf(GameManager gm, ulong id) => LiveName(gm, id) ?? $"Player {id}";
+
+        internal static void RememberNames(GameManager gm)
+        {
+            foreach (var pc in gm.AllPlayerControllers)
+            {
+                if (pc == null) continue;
+                string name = pc.UserNameVar.Value.ToString();
+                if (!string.IsNullOrWhiteSpace(name)) KnownNames[pc.ControllingClientIdVar.Value] = name;
+            }
         }
 
         internal static void Prune(GameManager gm)

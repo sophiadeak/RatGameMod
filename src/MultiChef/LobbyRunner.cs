@@ -31,11 +31,14 @@ namespace MultiChef
         private void Update()
         {
             var gm = GameManager.instance;
-            if (!ChefLineup.IsHost(gm)) { ChefLineup.Pins.Clear(); return; }
+            if (gm == null) return;
             if (Time.unscaledTime < nextSync) return;
             nextSync = Time.unscaledTime + 0.25f;
             try
             {
+                ChefLineup.RememberNames(gm); // also on clients' machines if they run the mod
+                if (!ChefLineup.IsHost(gm)) { ChefLineup.Pins.Clear(); return; }
+                LobbyReturn.EnsureHooked(gm);
                 if (InVersusLobby(gm)) ChefLineup.SyncToLobby(gm);
             }
             catch (System.Exception e)
