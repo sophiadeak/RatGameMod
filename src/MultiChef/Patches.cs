@@ -50,6 +50,31 @@ namespace MultiChef
         }
     }
 
+    // Shirt colors: recolor each human chef when it appears, and the chef on the end-of-round screen.
+    [HarmonyPatch(typeof(ChefController), nameof(ChefController.OnNetworkSpawn))]
+    internal static class ChefSpawnShirtPatch
+    {
+        private static void Postfix(ChefController __instance)
+        {
+            try { ShirtSync.ApplyTo(__instance); }
+            catch (System.Exception e) { Plugin.Log.LogWarning($"Shirt color failed: {e.Message}"); }
+        }
+    }
+
+    [HarmonyPatch(typeof(FakeChef), nameof(FakeChef.SetPlayer))]
+    internal static class FakeChefShirtPatch
+    {
+        private static void Postfix(FakeChef __instance, PlayerController po)
+        {
+            try
+            {
+                if (po is ChefController chef && !chef.IsBotVar.Value)
+                    ChefShirt.Apply(__instance.gameObject, ShirtSync.Get(chef.OwnerClientId));
+            }
+            catch (System.Exception e) { Plugin.Log.LogWarning($"Shirt color failed: {e.Message}"); }
+        }
+    }
+
     // Vanilla resets the chef to Random when returning to the lobby; mirror that for picks.
     [HarmonyPatch(typeof(GameManager), "ResetLobbyVariables")]
     internal static class ResetLobbyVariablesPatch

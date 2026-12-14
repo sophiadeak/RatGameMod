@@ -10,13 +10,13 @@ MultiChef lets more than one player be the chef in a Versus round of [Rat Game](
 - **Pick the chefs by name in the lobby.** Any chef slot nobody picked is filled at random when the round starts.
 - **Everyone sees the full lineup** in the lobby, for example "Alice, Bob" or "Alice, Random".
 - **The normal Chef arrows in Game settings still work for everyone.** They now step through whole lineups.
+- **Chef shirt colors.** Each player can pick a shirt color for when they're a chef (Red, Blue, Green, Yellow, Purple or Orange), so you can tell the chefs apart.
 - **Co-op and Party modes are unchanged.**
 
 ## Who needs to install it
 
-**Only the person hosting the lobby.** Friends who join don't need anything installed. Their game shows the lineup and plays the round normally.
-
-Install it if you want to **host** games with several chefs.
+- **Multiple chefs:** only the person hosting the lobby needs it. Friends who join don't need anything installed. Their game shows the lineup and plays the round normally.
+- **Shirt colors:** everyone who wants to pick a color or see other chefs' colors needs it, and so does the host, who passes the colors around. Players without the mod see every chef in the normal outfit, and nothing breaks for them.
 
 Please use **private or friends-only lobbies**, so strangers aren't surprised by extra chefs.
 
@@ -65,6 +65,10 @@ Rat Game runs on Linux through Proton, so use the **same Windows zip**.
 
 The panel only appears for the host, and only in the lobby.
 
+### Chef shirt color
+
+In the lobby, open the rat **customization** screen. A **Chef shirt** box appears next to it. Pick a color, and it's used whenever you're a chef. It's remembered for next time.
+
 With 2 players there's still only 1 chef, because someone has to be a rat. You need at least 3 players for 2 chefs.
 
 ## Settings
@@ -76,7 +80,8 @@ Start the game once with the mod installed, and it creates `BepInEx\config\local
 | `ChefCount` | 2 | How many chefs per round. The panel changes this too. |
 | `AlwaysLeaveAtLeastOneRat` | true | Never makes every player a chef. |
 | `TogglePanelKey` | F8 | Key that hides or shows the panel. |
-| `PanelScale` | 1 | Makes the panel bigger (for example 1.5) or smaller (for example 0.75). |
+| `PanelScale` | 1 | Makes the panels bigger (for example 1.5) or smaller (for example 0.75). |
+| `ChefShirtColor` | 0 | Your chef shirt: 0 Default, 1 Red, 2 Blue, 3 Green, 4 Yellow, 5 Purple, 6 Orange. The customization screen changes this too. |
 
 ## Updating
 

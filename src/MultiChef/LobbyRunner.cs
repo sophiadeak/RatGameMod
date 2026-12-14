@@ -37,6 +37,7 @@ namespace MultiChef
             try
             {
                 ChefLineup.RememberNames(gm); // also on clients' machines if they run the mod
+                ShirtSync.Tick();
                 if (!ChefLineup.IsHost(gm)) { ChefLineup.Pins.Clear(); return; }
                 LobbyReturn.EnsureHooked(gm);
                 if (InVersusLobby(gm)) ChefLineup.SyncToLobby(gm);
