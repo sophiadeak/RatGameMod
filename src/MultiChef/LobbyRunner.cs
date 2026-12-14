@@ -7,7 +7,7 @@ namespace MultiChef
     internal class LobbyRunner : MonoBehaviour
     {
         private bool panelVisible = true;
-        private Rect window = new Rect(20, 20, 260, 10);
+        private Rect window = new Rect(16, 90, 270, 10);
         private float nextSync;
 
         private static bool InVersusLobby(GameManager gm) =>
@@ -45,7 +45,13 @@ namespace MultiChef
             if (!InVersusLobby(gm)) return;
             if (!(GameCanvas.instance != null && GameCanvas.instance.CurrentScreen is LobbySettingsScreen)) return;
 
+            // IMGUI draws in raw pixels, which is tiny on a Retina/4K screen: scale it to the screen height
+            // (designed at 720p), times the user's UIScale setting.
+            float scale = Mathf.Max(1f, Screen.height / 720f) * Mathf.Clamp(Plugin.UIScale.Value, 0.25f, 4f);
+            var oldMatrix = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             window = GUILayout.Window(0x4D43, window, DrawWindow, "MultiChef (host)");
+            GUI.matrix = oldMatrix;
         }
 
         private void DrawWindow(int id)
