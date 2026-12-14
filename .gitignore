@@ -32,3 +32,6 @@ obj/
 
 # --- macOS ---
 .DS_Store
+
+# --- Release zips (upload to GitHub Releases, not the repo) ---
+/dist/
