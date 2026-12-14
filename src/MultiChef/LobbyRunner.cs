@@ -9,6 +9,7 @@ namespace MultiChef
         private bool panelVisible = true;
         private Rect window = new Rect(16, 90, 280, 10);
         private float nextSync;
+        private Rect compact;
         private string lastHiddenReason = "startup";
 
         // Why the panel isn't drawn right now (null = draw it). Logged on change to help debugging.
@@ -19,7 +20,7 @@ namespace MultiChef
             if (gm == null) return "no game manager";
             if (!ChefLineup.IsHost(gm)) return "not hosting";
             if (gm.CurrentGameState.Value != GameState.InLobby) return $"game state {gm.CurrentGameState.Value}";
-            if (GameCanvas.instance == null || !(GameCanvas.instance.CurrentScreen is LobbySettingsScreen))
+            if (GameCanvas.instance == null || !(GameCanvas.instance.CurrentScreen is LobbySettingsScreen || CompactScreen()))
                 return $"screen {(GameCanvas.instance?.CurrentScreen != null ? GameCanvas.instance.CurrentScreen.GetType().Name : "none")}";
             return null;
         }
@@ -71,13 +72,29 @@ namespace MultiChef
             float vw = Screen.width / scale, vh = Screen.height / scale;
             window.x = Mathf.Clamp(window.x, 0f, Mathf.Max(0f, vw - window.width));
             window.y = Mathf.Clamp(window.y, 0f, Mathf.Max(0f, vh - 40f));
-            window = GUILayout.Window(0x4D43, window, DrawWindow, "MultiChef (host)");
+            if (CompactScreen())
+                compact = GUILayout.Window(0x4D44, new Rect(16, 90, 240, 10), DrawWindow, "MultiChef (host)");
+            else
+                window = GUILayout.Window(0x4D43, window, DrawWindow, "MultiChef (host)");
             GUI.matrix = oldMatrix;
         }
+
+        // While walking around the lobby the cursor is locked, so show a small read-only summary
+        // that points to the Game settings screen, where the full panel can be clicked.
+        private static bool CompactScreen() => GameCanvas.instance != null && GameCanvas.instance.CurrentScreen is GameScreen;
 
         private void DrawWindow(int id)
         {
             var gm = GameManager.instance;
+            if (CompactScreen())
+            {
+                if (ChefLineup.Applies(gm))
+                    GUILayout.Label($"Chefs: {ChefLineup.EffectiveCount(gm)} ({gm.ChefClientNameVar.Value})");
+                else
+                    GUILayout.Label("Only active in Versus mode.");
+                GUILayout.Label("Open Game settings to change.");
+                return;
+            }
             if (!ChefLineup.Applies(gm))
             {
                 GUILayout.Label("MultiChef only changes Versus mode.\nSwitch Game mode to Versus to pick chefs.");

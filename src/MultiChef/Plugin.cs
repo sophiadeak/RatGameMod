@@ -9,7 +9,7 @@ namespace MultiChef
     // Host-only mod: everything runs on the machine that hosts the lobby.
     // Unmodded friends can join; they see the chef lineup through the game's own
     // synced ChefClientNameVar, and can cycle it with the normal "change chef" controls.
-    [BepInPlugin("local.ratgame.multichef", "MultiChef", "0.2.2")]
+    [BepInPlugin("local.ratgame.multichef", "MultiChef", "0.2.3")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ConfigEntry<int> ChefCount;
