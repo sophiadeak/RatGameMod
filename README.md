@@ -16,6 +16,7 @@ MultiChef lets more than one player be the chef in a Versus round of [Rat Game](
 ## Who needs to install it
 
 - **Multiple chefs:** only the person hosting the lobby needs it. Friends who join don't need anything installed. Their game shows the lineup and plays the round normally.
+- **Seeing the other chefs' heads:** the game hides the chef's own head in first person so you don't see inside it, and that also hid every other chef's head. Each chef needs the mod for their game to show the other chefs' heads.
 - **Shirt colors:** everyone who wants to pick a color or see other chefs' colors needs it, and so does the host, who passes the colors around. Players without the mod see every chef in the normal outfit, and nothing breaks for them.
 
 Please use **private or friends-only lobbies**, so strangers aren't surprised by extra chefs.

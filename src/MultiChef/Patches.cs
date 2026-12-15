@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
+using UnityEngine;
 
 namespace MultiChef
 {
@@ -58,6 +59,21 @@ namespace MultiChef
         {
             try { ShirtSync.ApplyTo(__instance); }
             catch (System.Exception e) { Plugin.Log.LogWarning($"Shirt color failed: {e.Message}"); }
+            try { ShowOtherChefsHead(__instance); }
+            catch (System.Exception e) { Plugin.Log.LogWarning($"Chef head fix failed: {e.Message}"); }
+        }
+
+        // The chef's head, hat, face and neck sit on the "ChefInvisible" layer, which the chef's
+        // first-person camera doesn't draw, so you don't see the inside of your own head.
+        // With several chefs that hid every OTHER chef's head too. Move other chefs' head
+        // parts to the normal "Chef" layer on this machine. (Renderers only, no colliders.)
+        private static void ShowOtherChefsHead(ChefController chef)
+        {
+            if (chef.IsControlled) return;
+            int hidden = LayerMask.NameToLayer("ChefInvisible"), visible = LayerMask.NameToLayer("Chef");
+            if (hidden < 0 || visible < 0) return;
+            foreach (var r in chef.GetComponentsInChildren<Renderer>(true))
+                if (r.gameObject.layer == hidden) r.gameObject.layer = visible;
         }
     }
 
