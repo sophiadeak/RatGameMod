@@ -75,6 +75,16 @@ namespace MultiChef
         }
     }
 
+    // Arms the early lobby-rat spawn only for an actual return from a round.
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.ReturnToLobby))]
+    internal static class ReturnToLobbyPatch
+    {
+        private static void Prefix(GameManager __instance)
+        {
+            if (ChefLineup.IsHost(__instance)) LobbyReturn.ArmForReturn(__instance);
+        }
+    }
+
     // Vanilla resets the chef to Random when returning to the lobby; mirror that for picks.
     [HarmonyPatch(typeof(GameManager), "ResetLobbyVariables")]
     internal static class ResetLobbyVariablesPatch

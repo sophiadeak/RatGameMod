@@ -16,23 +16,27 @@ namespace MultiChef
         private static NetworkSceneManager hooked;
         private static bool hostLobbyLoaded;
         private static readonly HashSet<ulong> loaded = new HashSet<ulong>();
+        // Only players who were in the game when "Return to lobby" started. Players who JOIN a lobby
+        // get their rat from the game itself (on connect); spawning for them too gave them two rats
+        // and a broken camera (fixed in 0.3.1).
+        private static readonly HashSet<ulong> returning = new HashSet<ulong>();
+
+        // Called (host only) right before the game starts loading the lobby after a round.
+        internal static void ArmForReturn(GameManager gm)
+        {
+            returning.Clear();
+            foreach (var id in gm.NetworkManager.ConnectedClientsIds) returning.Add(id);
+            hostLobbyLoaded = false;
+            loaded.Clear();
+        }
 
         internal static void EnsureHooked(GameManager gm)
         {
             var sm = gm.NetworkManager.SceneManager;
             if (sm == null || sm == hooked) return;
             hooked = sm;
-            sm.OnLoad += OnLoadStarted;
             sm.OnLoadComplete += OnLoadComplete;
-        }
-
-        private static void OnLoadStarted(ulong clientId, string sceneName, UnityEngine.SceneManagement.LoadSceneMode mode, AsyncOperation op)
-        {
-            var gm = GameManager.instance;
-            if (gm == null || clientId != gm.NetworkManager.LocalClientId) return;
-            // A new scene load on the host starts a fresh round of tracking.
-            hostLobbyLoaded = false;
-            loaded.Clear();
+            sm.OnLoadEventCompleted += (scene, mode, done, timedOut) => { if (scene == LobbyScene) returning.Clear(); };
         }
 
         private static void OnLoadComplete(ulong clientId, string sceneName, UnityEngine.SceneManagement.LoadSceneMode mode)
@@ -40,7 +44,7 @@ namespace MultiChef
             try
             {
                 var gm = GameManager.instance;
-                if (sceneName != LobbyScene || !ChefLineup.IsHost(gm)) return;
+                if (sceneName != LobbyScene || returning.Count == 0 || !ChefLineup.IsHost(gm)) return;
                 if (gm.CurrentGameState.Value != GameState.InLobby) return;
 
                 if (clientId == gm.NetworkManager.LocalClientId) hostLobbyLoaded = true;
@@ -58,7 +62,7 @@ namespace MultiChef
 
         private static void SpawnIfMissing(GameManager gm, ulong clientId)
         {
-            if (!gm.NetworkManager.ConnectedClientsIds.Contains(clientId)) return;
+            if (!returning.Contains(clientId) || !gm.NetworkManager.ConnectedClientsIds.Contains(clientId)) return;
             if (gm.GetControlledPlayerControllerForClient(clientId) != null) return;
             var spawn = Object.FindAnyObjectByType<RatSpawn>();
             if (spawn == null) return;
@@ -68,6 +72,7 @@ namespace MultiChef
             obj.transform.position = spawn.transform.position;
             obj.GetComponent<PlayerController>().ControllingClientIdVar.Value = clientId;
             obj.SpawnWithOwnership(clientId, destroyWithScene: true);
+            returning.Remove(clientId);
             Plugin.Log.LogInfo($"Lobby rat spawned early for {ChefLineup.NameOf(gm, clientId)}");
         }
     }

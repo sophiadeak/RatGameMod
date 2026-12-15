@@ -9,7 +9,7 @@ namespace MultiChef
     // Multiple chefs are host-only: unmodded friends can join; they see the chef lineup through the
     // game's own synced ChefClientNameVar, and can cycle it with the normal "change chef" controls.
     // Chef shirt colors are optional and only visible between players who all have the mod.
-    [BepInPlugin("local.ratgame.multichef", "MultiChef", "0.3.0")]
+    [BepInPlugin("local.ratgame.multichef", "MultiChef", "0.3.1")]
     public class Plugin : BaseUnityPlugin
     {
         internal static ConfigEntry<int> ChefCount;
